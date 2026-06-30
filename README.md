@@ -1,68 +1,71 @@
-# Handwritten Report OCR System
+# 手写报告 OCR 识别系统
 
-## Overview
-A comprehensive Agent system for OCR recognition of handwritten reports, with Markdown output, HTML preview, and fixed-format summarization. Features an interactive 3-step initialization wizard.
+## 项目简介
 
-## Architecture
+基于 Agent 架构的手写报告 OCR 识别系统，支持本地/第三方 OCR 服务接入，自动将手写报告图片识别为 Markdown 文件，并提供 HTML 可视化预览与固定格式汇总输出。内置三步交互式初始化向导，开箱即用。
+
+## 项目结构
 
 ```
 handwritten-report-ocr/
 ├── config/
-│   ├── agents/               # Agent configuration files
-│   │   ├── orchestrator.md   # Main orchestrator agent
-│   │   ├── file_scanner.md   # File scanning sub-agent
-│   │   ├── ocr_worker.md     # OCR processing sub-agent
-│   │   ├── summarizer.md     # Summary generation sub-agent
-│   │   └── formatter.md      # Fixed-format output sub-agent
-│   └── ocr_config.yaml       # OCR provider configuration
+│   ├── agents/                  # Agent 配置文件
+│   │   ├── orchestrator.md      # 主编排 Agent
+│   │   ├── file_scanner.md      # 文件扫描子 Agent
+│   │   ├── ocr_worker.md        # OCR 识别子 Agent
+│   │   ├── summarizer.md        # 汇总生成子 Agent
+│   │   └── formatter.md         # 格式化输出子 Agent
+│   └── ocr_config.yaml          # OCR 服务配置
 ├── src/
-│   ├── ocr/                  # OCR abstraction layer (API interface)
-│   │   ├── base.py           # Abstract base class & interfaces
-│   │   ├── local_provider.py      # Local Tesseract OCR
-│   │   ├── tencent_provider.py    # Tencent Cloud OCR
-│   │   ├── baidu_provider.py      # Baidu Cloud OCR
-│   │   ├── custom_http_provider.py # Generic HTTP OCR (plug-in any service)
-│   │   ├── mock_provider.py       # Mock provider for testing
-│   │   └── __init__.py       # Provider registry & factory
-│   ├── interactive.py        # Interactive 3-step initialization wizard
-│   ├── scanner.py            # File scanner
-│   ├── markdown_writer.py    # Markdown file generator
-│   ├── summarizer.py         # HTML & fixed-format summarizer
-│   └── main.py               # Main orchestrator entry point
+│   ├── ocr/                     # OCR 抽象层（API 接口）
+│   │   ├── base.py              # 抽象基类与接口定义
+│   │   ├── local_provider.py    # 本地 Tesseract OCR
+│   │   ├── tencent_provider.py  # 腾讯云 OCR
+│   │   ├── baidu_provider.py    # 百度云 OCR
+│   │   ├── custom_http_provider.py  # 通用 HTTP OCR（接入任意第三方）
+│   │   ├── mock_provider.py     # 测试用 Mock Provider
+│   │   └── __init__.py          # Provider 注册表与工厂
+│   ├── interactive.py           # 三步交互式初始化向导
+│   ├── scanner.py               # 文件扫描器
+│   ├── markdown_writer.py       # Markdown 文件生成器
+│   ├── summarizer.py            # HTML 汇总与格式化输出
+│   └── main.py                  # 主入口
 ├── templates/
-│   ├── fixed_format.md       # Default output format template
-│   ├── user_format.md        # Saved user template (auto-generated)
-│   └── .user_template_path   # Reference to external template path
-├── input/                    # Place handwritten report images here
+│   ├── fixed_format.md          # 默认输出格式模板
+│   ├── user_format.md           # 用户自定义模板（向导自动保存）
+│   └── .user_template_path      # 外部模板路径引用
+├── input/                       # 放置手写报告图片的目录
 ├── output/
-│   ├── markdown/             # Individual OCR Markdown files
-│   ├── html/                 # HTML summary preview
-│   └── formatted/            # Fixed-format final output
-├── logs/                     # Processing logs
+│   ├── markdown/                # 各报告的 Markdown 文件
+│   ├── html/                    # HTML 汇总预览
+│   └── formatted/               # 固定格式最终输出
+├── logs/                        # 运行日志
 ├── requirements.txt
 └── README.md
 ```
 
-## Quick Start
+## 快速开始
 
-### 1. Install Dependencies
+### 1. 安装依赖
+
 ```bash
 pip install -r requirements.txt
 ```
 
-For local OCR (Tesseract), also install the engine:
-- **Windows**: Download from https://github.com/UB-Mannheim/tesseract/wiki
-- **macOS**: `brew install tesseract tesseract-lang`
-- **Linux**: `sudo apt install tesseract-ocr tesseract-ocr-chi-sim`
+如需使用本地 OCR（Tesseract），还需安装引擎：
+- **Windows**：从 https://github.com/UB-Mannheim/tesseract/wiki 下载安装
+- **macOS**：`brew install tesseract tesseract-lang`
+- **Linux**：`sudo apt install tesseract-ocr tesseract-ocr-chi-sim`
 
-### 2. Run the Interactive Wizard (default)
+### 2. 运行交互式向导（默认）
+
 ```bash
 python src/main.py
 ```
 
-The wizard guides you through 3 steps:
+向导将引导完成三个步骤：
 
-**Step 1 — Select input folder:**
+**第一步 — 选择待识别文件夹：**
 ```
 [Step 1/3] Select input folder
   Folder path (or press Enter for current):
@@ -74,119 +77,138 @@ The wizard guides you through 3 steps:
        ...
 ```
 
-**Step 2 — Select OCR method:**
+**第二步 — 选择 OCR 识别方式：**
 ```
 [Step 2/3] Select OCR method
-  1. Local OCR (Tesseract)     - No API key, runs on your machine
-  2. Tencent Cloud OCR         - Requires API key
-  3. Baidu Cloud OCR           - Requires API key
-  4. Custom HTTP OCR           - Connect to any third-party service
-  5. Mock (testing only)       - Generates fake results, no OCR
+  1. Local OCR (Tesseract)     - 本地识别，无需 API Key
+  2. Tencent Cloud OCR         - 腾讯云，需提供密钥
+  3. Baidu Cloud OCR           - 百度云，需提供密钥
+  4. Custom HTTP OCR           - 接入任意第三方服务
+  5. Mock (testing only)       - 测试用，不执行真实 OCR
 
   Select option (1-5) [default: 5]:
 ```
 
-**Step 3 — Provide output format:**
+**第三步 — 提供固定输出格式：**
 ```
 [Step 3/3] Provide fixed output format
-  1. Use built-in default template
-  2. Specify a template file path (.md)
-  3. Paste template content inline (type END on a new line to finish)
+  1. Use built-in default template          - 使用内置默认模板
+  2. Specify a template file path (.md)     - 指定模板文件路径
+  3. Paste template content inline           - 直接粘贴模板内容（输入 END 结束）
 
   Select option (1-3) [default: 1]:
 ```
 
-After confirmation, the system runs the full pipeline automatically.
+确认后系统自动执行完整流程。
 
-### 3. Quick Mode (skip wizard)
+### 3. 快速模式（跳过向导）
+
 ```bash
 python src/main.py --quick
 python src/main.py --quick --provider tencent
 ```
 
-### 4. Review & Edit
-Open `output/html/summary.html` in a browser. If OCR results have errors:
-- Edit the corresponding `.md` file in `output/markdown/`
-- Re-run: `python src/main.py --resummarize`
-- Repeat until satisfied
+### 4. 审阅与修正
 
-### 5. Generate Fixed-Format Output
+浏览器打开 `output/html/summary.html` 查看汇总预览。若 OCR 识别有误：
+- 直接编辑 `output/markdown/` 下对应的 `.md` 文件
+- 重新运行：`python src/main.py --resummarize`
+- 反复修正直到满意
+
+### 5. 生成固定格式输出
+
 ```bash
 python src/main.py --format
 ```
-Uses the template saved during the wizard. Or specify a different one:
+
+自动加载向导中保存的模板。也可指定其他模板：
 ```bash
 python src/main.py --format --template templates/your_format.md
 ```
 
-## Command Reference
+## 命令一览
 
-| Command | Description |
-|---------|-------------|
-| `python src/main.py` | Interactive 3-step wizard (default) |
-| `python src/main.py --quick` | Quick run with config defaults |
-| `python src/main.py --quick --provider local` | Quick run with specific provider |
-| `python src/main.py --resummarize` | Re-summarize after editing Markdown |
-| `python src/main.py --format` | Generate fixed-format output |
-| `python src/main.py --format --template path` | Format with custom template |
+| 命令 | 说明 |
+|------|------|
+| `python src/main.py` | 交互式三步向导（默认） |
+| `python src/main.py --quick` | 快速模式，使用配置文件默认值 |
+| `python src/main.py --quick --provider local` | 快速模式，指定 OCR Provider |
+| `python src/main.py --resummarize` | 编辑 Markdown 后重新生成 HTML |
+| `python src/main.py --format` | 生成固定格式输出 |
+| `python src/main.py --format --template path` | 使用自定义模板生成输出 |
 
-## OCR Providers
+## OCR 服务支持
 
-| Provider | Type | Requirements |
-|----------|------|-------------|
-| **local** (Tesseract) | Local | Tesseract engine + pytesseract + Pillow |
-| **tencent** | API | tencentcloud-sdk-python + API Key |
-| **baidu** | API | requests + API Key |
-| **custom_http** | API | requests + service endpoint |
-| **mock** | Local | None (for testing) |
+| Provider | 类型 | 依赖 |
+|----------|------|------|
+| **local**（Tesseract） | 本地 | Tesseract 引擎 + pytesseract + Pillow |
+| **tencent** | 云 API | tencentcloud-sdk-python + API Key |
+| **baidu** | 云 API | requests + API Key |
+| **custom_http** | 云 API | requests + 服务端点 |
+| **mock** | 本地 | 无（测试用） |
 
-### Switching Providers (quick mode)
-Edit `config/ocr_config.yaml`:
+### 切换 Provider（快速模式）
+
+编辑 `config/ocr_config.yaml`：
 ```yaml
 active: local  # local | tencent | baidu | custom_http | mock
 ```
 
-### Adding a New Provider
-1. Create `src/ocr/your_provider.py`
-2. Inherit from `BaseOCRProvider`
-3. Implement `recognize()` and `health_check()`
-4. Register in `src/ocr/__init__.py`
-5. Add config in `config/ocr_config.yaml`
+### 接入新 OCR 服务
 
-## Template Placeholders
+1. 在 `src/ocr/` 下新建文件，继承 `BaseOCRProvider`
+2. 实现 `recognize()` 和 `health_check()` 方法
+3. 在 `src/ocr/__init__.py` 的 `PROVIDER_REGISTRY` 中注册
+4. 在 `config/ocr_config.yaml` 中添加配置块
 
-| Placeholder | Replaced with |
-|------------|---------------|
-| `{{timestamp}}` | Generation timestamp |
-| `{{total_reports}}` | Total number of reports |
-| `{{report_sections}}` | Auto-generated per-report sections |
-| `{{all_content}}` | All content concatenated |
+## 模板占位符
 
-## Agent Architecture
+| 占位符 | 替换内容 |
+|--------|----------|
+| `{{timestamp}}` | 生成时间 |
+| `{{total_reports}}` | 报告总数 |
+| `{{report_sections}}` | 自动生成的各报告分段 |
+| `{{all_content}}` | 所有内容拼接（可用于 AI 二次总结） |
 
-| Agent | Type | Role |
+## Agent 架构
+
+| Agent | 类型 | 职责 |
 |-------|------|------|
-| Orchestrator | reasoning | Main coordinator, manages workflow |
-| File Scanner | Explore | Scan directory, validate files |
-| OCR Worker | general-purpose | Execute OCR, write Markdown |
-| Summarizer | general-purpose | Generate HTML summary |
-| Formatter | general-purpose | Generate fixed-format output |
+| Orchestrator（主编排） | reasoning | 主协调器，管理全流程与迭代循环 |
+| File Scanner（文件扫描） | Explore | 扫描目录，验证文件类型与大小 |
+| OCR Worker（识别执行） | general-purpose | 执行 OCR，生成 Markdown 文件 |
+| Summarizer（汇总生成） | general-purpose | 生成 HTML 可视化预览 |
+| Formatter（格式化输出） | general-purpose | 按用户模板生成固定格式输出 |
 
-## Iteration Workflow
+## 业务流程
 
 ```
-Wizard Step 1 (folder) -> Step 2 (OCR) -> Step 3 (format)
+向导第一步（选文件夹） -> 第二步（选 OCR） -> 第三步（定格式）
     |
     v
-Scan -> OCR -> Markdown -> HTML Preview
-                              |
-                    User reviews HTML
-                              |
-                 +------------+------------+
-                 |                         |
-            Edit Markdown              Approve
-                 |                         |
-          Re-summarize HTML          Fixed Format Output
-                 |
-          Review again...
+扫描图片 -> OCR 识别 -> 生成 Markdown -> HTML 预览
+                                            |
+                                  用户审阅 HTML
+                                            |
+                       +--------+-----------+-----------+
+                       |                                    |
+                  识别有误？                             确认无误
+                       |                                    |
+                编辑 Markdown                         固定格式输出
+                       |
+                重新汇总 HTML
+                       |
+                 再次审阅...
 ```
+
+## 迭代修正机制
+
+系统核心特性之一是「编辑-重汇总」循环：
+
+1. 首次运行后，浏览器查看 `output/html/summary.html`
+2. 发现 OCR 识别错误时，直接编辑 `output/markdown/` 下对应的 `.md` 文件
+3. 运行 `python src/main.py --resummarize`，系统跳过 OCR，直接从编辑后的 Markdown 重新生成 HTML
+4. 重复步骤 2-3 直到内容准确
+5. 运行 `python src/main.py --format` 生成最终固定格式输出
+
+Markdown 文件顶部包含 YAML 元数据（来源图片、OCR Provider、置信度、时间戳、状态），编辑正文时请勿删除元数据块。
