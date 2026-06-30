@@ -1,0 +1,51 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Output files (regenerated on each run)
+output/html/
+output/formatted/
+output/markdown/
+logs/
+
+# User-specific templates (saved by interactive wizard)
+templates/user_format.md
+templates/.user_template_path
+
+# Input images (users provide their own)
+input/*.jpg
+input/*.jpeg
+input/*.png
+input/*.bmp
+input/*.tiff
+input/*.tif
+input/*.pdf
+!input/.gitkeep
+
+# Config with API keys (users fill their own)
+# config/ocr_config.yaml
+
+# Byte-compiled / optimized files
+*.pyc
+*.pyo

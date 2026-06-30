@@ -1,0 +1,88 @@
+# OCR Configuration
+# ==================
+# Switch provider by changing the "active" field.
+# Add new providers by creating a class in src/ocr/ and registering in __init__.py
+
+active: mock  # Options: mock | local | tencent | baidu | custom_http
+
+providers:
+  # --- Local Tesseract OCR (no API key, runs on-device) ---
+  # Prerequisites:
+  #   1. Install Tesseract engine: https://github.com/UB-Mannheim/tesseract/wiki
+  #   2. pip install pytesseract Pillow
+  local:
+    provider_name: local
+    api_key: ""
+    api_secret: ""
+    endpoint: ""
+    language: "zh-CN"
+    options:
+      tesseract_cmd: ""    # Auto-detect if empty; set path if not in PATH (e.g. "C:/Program Files/Tesseract-OCR/tesseract.exe")
+      lang: "chi_sim+eng"  # Tesseract language pack
+      config: "--psm 6"    # Page segmentation mode (6 = assume uniform block of text)
+
+  # --- Mock provider for testing (no API key needed) ---
+  mock:
+    provider_name: mock
+    api_key: ""
+    api_secret: ""
+    endpoint: ""
+    language: "zh-CN"
+    options: {}
+
+  # --- Tencent Cloud OCR ---
+  # Docs: https://cloud.tencent.com/document/product/866/36210
+  # Prerequisites: pip install tencentcloud-sdk-python
+  tencent:
+    provider_name: tencent
+    api_key: ""        # SecretId
+    api_secret: ""     # SecretKey
+    endpoint: "ocr.tencentcloudapi.com"
+    language: "zh-CN"
+    options:
+      region: "ap-guangzhou"
+
+  # --- Baidu Cloud OCR ---
+  # Docs: https://cloud.baidu.com/doc/OCR/s/Ck3h7y2ia
+  # Prerequisites: pip install requests
+  baidu:
+    provider_name: baidu
+    api_key: ""        # API Key
+    api_secret: ""     # Secret Key
+    endpoint: "https://aip.baidubce.com"
+    language: "zh-CN"
+    options:
+      token_url: "https://aip.baidubce.com/oauth/2.0/token"
+      ocr_url: "https://aip.baidubce.com/rest/2.0/ocr/v1/handwriting"
+
+  # --- Custom HTTP OCR (plug in any third-party service) ---
+  # Configure the request/response mapping via options.
+  custom_http:
+    provider_name: custom_http
+    api_key: ""
+    api_secret: ""
+    endpoint: "https://your-ocr-service.com/api/recognize"
+    language: "zh-CN"
+    options:
+      method: "POST"
+      image_field: "image"
+      auth_header: "Authorization"
+      auth_prefix: "Bearer "
+      response_text_path: "data.text"
+      response_confidence_path: "data.confidence"
+      base64_encode: true
+
+# --- Global Settings ---
+settings:
+  supported_extensions:
+    - ".jpg"
+    - ".jpeg"
+    - ".png"
+    - ".bmp"
+    - ".tiff"
+    - ".tif"
+    - ".pdf"
+  max_file_size_mb: 20
+  concurrent_workers: 3
+  retry_attempts: 2
+  retry_delay_seconds: 3
